@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Isla Chang — Personal EHR</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #dfe5ee;
+      --accent: #2563eb;
+      --accent-soft: #eaf1ff;
+      --danger: #b42318;
+      --danger-soft: #fff1f0;
+      --success: #067647;
+      --shadow: 0 10px 28px rgba(20, 31, 55, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", "Noto Sans", "Noto Sans SC", "Noto Sans TC", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    .privacy-banner {
+      background: #172033;
+      color: white;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .privacy-banner strong { color: #fbbf24; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 48px);
+    }
+
+    aside {
+      background: #101828;
+      color: white;
+      padding: 24px 18px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #3b82f6, #7c3aed);
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: #98a2b3;
+      font-size: 0.78rem;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #d0d5dd;
+      text-align: left;
+      padding: 11px 12px;
+      margin: 3px 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: #1d2939;
+      color: white;
+    }
+
+    .side-note {
+      margin-top: 28px;
+      padding: 13px;
+      border: 1px solid #344054;
+      border-radius: 12px;
+      color: #b8c0cc;
+      font-size: 0.78rem;
+    }
+
+    main { padding: 28px; }
+
+    .topbar {
+      display: flex;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 1.55rem;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn, select {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: #f3b8b3;
+      background: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .profile-card h3 { margin: 0 0 4px; }
+    .profile-card p { margin: 2px 0; color: var(--muted); }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric strong { font-size: 1.45rem; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.info { background: var(--accent-soft); color: var(--accent); }
+    .pill.success { background: #ecfdf3; color: var(--success); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: white;
+      color: var(--text);
+    }
+
+    textarea { min-height: 105px; resize: vertical; }
+
+    .record-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fbfcfe;
+    }
+
+    .record h4 { margin: 0 0 5px; }
+    .record p { margin: 3px 0; color: var(--muted); }
+
+    .empty-state {
+      border: 1px dashed #b9c2d0;
+      border-radius: 12px;
+      padding: 22px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside { padding: 16px; }
+      nav { display: flex; overflow-x: auto; gap: 4px; }
+      .nav-btn { min-width: max-content; }
+      .side-note { display: none; }
+      .span-4, .span-6, .span-8, .span-12 { grid-column: span 12; }
+    }
+
+    @media (max-width: 620px) {
+      main { padding: 18px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .profile-card { align-items: flex-start; }
+    }
+
+    @media print {
+      .privacy-banner, aside, .toolbar { display: none !important; }
+      .app-shell { display: block; }
+      main { padding: 0; }
+      .section { display: block !important; margin-bottom: 16px; }
+      .card { box-shadow: none; break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <div class="privacy-banner" data-i18n="privacyBanner">
+    <strong>Private health information:</strong> keep this file on a trusted device. Do not publish it online.
+  </div>
+
+  <div class="app-shell">
+    <aside>
+      <div class="brand">
+        <div class="logo">EHR</div>
+        <div>
+          <h1 data-i18n="brandTitle">Isla Personal EHR</h1>
+          <p data-i18n="brandSub">Local health record</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-target="dashboard" data-i18n="navDashboard">Dashboard</button>
+        <button class="nav-btn" data-target="profile" data-i18n="navProfile">Patient profile</button>
+        <button class="nav-btn" data-target="allergies" data-i18n="navAllergies">Allergies</button>
+        <button class="nav-btn" data-target="visits" data-i18n="navVisits">Visits & notes</button>
+        <button class="nav-btn" data-target="medications" data-i18n="navMedications">Medications</button>
+        <button class="nav-btn" data-target="immunizations" data-i18n="navImmunizations">Immunizations</button>
+        <button class="nav-btn" data-target="labs" data-i18n="navLabs">Lab results</button>
+        <button class="nav-btn" data-target="emergency" data-i18n="navEmergency">Emergency card</button>
+      </nav>
+
+      <div class="side-note" data-i18n="notCertified">
+        Personal record demo only. It is not a certified hospital EMR, medical device, or substitute for professional care.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle" data-i18n="dashboardTitle">Health dashboard</h2>
+          <p data-i18n="dashboardSub">A private, browser-based personal health record.</p>
+        </div>
+        <div class="toolbar">
+          <select id="languageSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+          </select>
+          <button class="btn" id="saveBtn" data-i18n="save">Save locally</button>
+          <button class="btn" id="exportBtn" data-i18n="export">Export JSON</button>
+          <button class="btn primary" onclick="window.print()" data-i18n="print">Print / PDF</button>
+          <button class="btn danger" id="clearBtn" data-i18n="clear">Clear saved data</button>
+        </div>
+      </div>
+
+      <section class="section active" id="dashboard">
+        <div class="grid">
+          <div class="card span-8 profile-card">
+            <div class="avatar">IC</div>
+            <div>
+              <h3 id="summaryName">Isla Chang</h3>
+              <p><span data-i18n="dob">Date of birth</span>: <span id="summaryDob">18 May 2009</span></p>
+              <p><span data-i18n="age">Age</span>: <span id="summaryAge">17</span> · <span data-i18n="sex">Sex</span>: <span id="summarySex">Female</span></p>
+              <p id="summaryEmail">changisla@gmail.com</p>
+            </div>
+          </div>
+
+          <div class="card span-4">
+            <div class="metric">
+              <div>
+                <div data-i18n="bloodType">Blood type</div>
+                <strong id="summaryBlood">A</strong>
+              </div>
+              <span class="pill info" data-i18n="known">Known</span>
+            </div>
+          </div>
+
+          <div class="card span-4">
+            <h3 class="section-title" data-i18n="criticalAlert">Critical alert</h3>
+            <span class="pill danger">⚠ <span id="summaryAllergy">Peanut allergy</span></span>
+          </div>
+
+          <div class="card span-4">
+            <h3 class="section-title" data-i18n="contact">Contact</h3>
+            <p id="summaryPhone">18500427108</p>
+            <p id="summaryAddress">上海市 浦东新区 碧云路777弄1号楼701室</p>
+          </div>
+
+          <div class="card span-4">
+            <h3 class="section-title" data-i18n="recordStatus">Record status</h3>
+            <span class="pill success" data-i18n="localOnly">Stored locally only</span>
+            <p style="color:var(--muted);font-size:.85rem" data-i18n="recordStatusText">
+              No information is sent to a server by this file.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="profile">
+        <div class="card">
+          <h3 class="section-title" data-i18n="patientProfile">Patient profile</h3>
+          <div class="field-grid">
+            <div><label data-i18n="fullName">Full name</label><input id="fullName" value="Isla Chang"></div>
+            <div><label data-i18n="dateOfBirth">Date of birth</label><input id="dateOfBirth" type="date" value="2009-05-18"></div>
+            <div><label data-i18n="age">Age</label><input id="age" type="number" value="17"></div>
+            <div><label data-i18n="sex">Sex</label><input id="sex" value="Female"></div>
+            <div><label data-i18n="bloodType">Blood type</label><input id="bloodType" value="A"></div>
+            <div><label data-i18n="phone">Phone number</label><input id="phone" value="18500427108"></div>
+            <div><label data-i18n="email">Email</label><input id="email" type="email" value="changisla@gmail.com"></div>
+            <div><label data-i18n="address">Address</label><input id="address" value="上海市 浦东新区 碧云路777弄1号楼701室"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="allergies">
+        <div class="card">
+          <h3 class="section-title" data-i18n="allergyTitle">Allergy record</h3>
+          <div class="field-grid">
+            <div><label data-i18n="allergen">Allergen</label><input id="allergen" value="Peanut"></div>
+            <div><label data-i18n="severity">Severity</label><input id="allergySeverity" placeholder="e.g., mild / moderate / severe"></div>
+            <div style="grid-column:1/-1"><label data-i18n="reaction">Known reaction</label><textarea id="allergyReaction" placeholder="Describe symptoms or past reactions"></textarea></div>
+            <div style="grid-column:1/-1"><label data-i18n="allergyPlan">Emergency plan</label><textarea id="allergyPlan" placeholder="Add prescribed emergency steps, medicine, and emergency contact instructions"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="visits">
+        <div class="card">
+          <h3 class="section-title" data-i18n="visitsTitle">Visits & clinical notes</h3>
+          <div class="field-grid">
+            <div><label data-i18n="visitDate">Visit date</label><input id="visitDate" type="date"></div>
+            <div><label data-i18n="provider">Provider / clinic</label><input id="visitProvider"></div>
+            <div style="grid-column:1/-1"><label data-i18n="reason">Reason / notes</label><textarea id="visitNotes"></textarea></div>
+          </div>
+          <button class="btn primary" id="addVisitBtn" style="margin-top:12px" data-i18n="addVisit">Add visit</button>
+          <div id="visitList" class="record-list" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <section class="section" id="medications">
+        <div class="card">
+          <h3 class="section-title" data-i18n="medicationsTitle">Medications</h3>
+          <div class="field-grid">
+            <div><label data-i18n="medicine">Medicine</label><input id="medName"></div>
+            <div><label data-i18n="dose">Dose</label><input id="medDose"></div>
+            <div><label data-i18n="schedule">Schedule</label><input id="medSchedule"></div>
+            <div><label data-i18n="prescriber">Prescriber</label><input id="medPrescriber"></div>
+          </div>
+          <button class="btn primary" id="addMedBtn" style="margin-top:12px" data-i18n="addMedication">Add medication</button>
+          <div id="medList" class="record-list" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <section class="section" id="immunizations">
+        <div class="card">
+          <h3 class="section-title" data-i18n="immunizationsTitle">Immunizations</h3>
+          <div class="field-grid">
+            <div><label data-i18n="vaccine">Vaccine</label><input id="vaccineName"></div>
+            <div><label data-i18n="dateGiven">Date given</label><input id="vaccineDate" type="date"></div>
+          </div>
+          <button class="btn primary" id="addVaccineBtn" style="margin-top:12px" data-i18n="addImmunization">Add immunization</button>
+          <div id="vaccineList" class="record-list" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <section class="section" id="labs">
+        <div class="card">
+          <h3 class="section-title" data-i18n="labsTitle">Lab results</h3>
+          <div class="field-grid">
+            <div><label data-i18n="testName">Test name</label><input id="labName"></div>
+            <div><label data-i18n="result">Result</label><input id="labResult"></div>
+            <div><label data-i18n="labDate">Date</label><input id="labDate" type="date"></div>
+            <div><label data-i18n="referenceRange">Reference range</label><input id="labRange"></div>
+          </div>
+          <button class="btn primary" id="addLabBtn" style="margin-top:12px" data-i18n="addLab">Add lab result</button>
+          <div id="labList" class="record-list" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <section class="section" id="emergency">
+        <div class="grid">
+          <div class="card span-6">
+            <h3 class="section-title" data-i18n="emergencyCard">Emergency medical card</h3>
+            <p><strong data-i18n="fullName">Full name</strong>: <span id="emName">Isla Chang</span></p>
+            <p><strong data-i18n="dateOfBirth">Date of birth</strong>: <span id="emDob">18 May 2009</span></p>
+            <p><strong data-i18n="bloodType">Blood type</strong>: <span id="emBlood">A</span></p>
+            <p><strong data-i18n="allergen">Allergen</strong>: <span id="emAllergy">Peanut</span></p>
+            <p><strong data-i18n="phone">Phone number</strong>: <span id="emPhone">18500427108</span></p>
+          </div>
+          <div class="card span-6">
+            <h3 class="section-title" data-i18n="emergencyContacts">Emergency contacts</h3>
+            <div class="field-grid">
+              <div><label data-i18n="contactName">Contact name</label><input id="emergencyContactName"></div>
+              <div><label data-i18n="contactPhone">Contact phone</label><input id="emergencyContactPhone"></div>
+              <div style="grid-column:1/-1"><label data-i18n="importantNotes">Important notes</label><textarea id="emergencyNotes"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="footer-note" data-i18n="footer">
+        This personal EHR is a local organizational tool and is not certified for clinical use.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        privacyBanner: "<strong>Private health information:</strong> keep this file on a trusted device. Do not publish it online.",
+        brandTitle: "Isla Personal EHR", brandSub: "Local health record",
+        navDashboard: "Dashboard", navProfile: "Patient profile", navAllergies: "Allergies",
+        navVisits: "Visits & notes", navMedications: "Medications", navImmunizations: "Immunizations",
+        navLabs: "Lab results", navEmergency: "Emergency card",
+        notCertified: "Personal record demo only. It is not a certified hospital EMR, medical device, or substitute for professional care.",
+        dashboardTitle: "Health dashboard", dashboardSub: "A private, browser-based personal health record.",
+        save: "Save locally", export: "Export JSON", print: "Print / PDF", clear: "Clear saved data",
+        dob: "Date of birth", dateOfBirth: "Date of birth", age: "Age", sex: "Sex", bloodType: "Blood type",
+        known: "Known", criticalAlert: "Critical alert", contact: "Contact", recordStatus: "Record status",
+        localOnly: "Stored locally only", recordStatusText: "No information is sent to a server by this file.",
+        patientProfile: "Patient profile", fullName: "Full name", phone: "Phone number", email: "Email", address: "Address",
+        allergyTitle: "Allergy record", allergen: "Allergen", severity: "Severity", reaction: "Known reaction",
+        allergyPlan: "Emergency plan", visitsTitle: "Visits & clinical notes", visitDate: "Visit date",
+        provider: "Provider / clinic", reason: "Reason / notes", addVisit: "Add visit",
+        medicationsTitle: "Medications", medicine: "Medicine", dose: "Dose", schedule: "Schedule",
+        prescriber: "Prescriber", addMedication: "Add medication", immunizationsTitle: "Immunizations",
+        vaccine: "Vaccine", dateGiven: "Date given", addImmunization: "Add immunization",
+        labsTitle: "Lab results", testName: "Test name", result: "Result", labDate: "Date",
+        referenceRange: "Reference range", addLab: "Add lab result", emergencyCard: "Emergency medical card",
+        emergencyContacts: "Emergency contacts", contactName: "Contact name", contactPhone: "Contact phone",
+        importantNotes: "Important notes", footer: "This personal EHR is a local organizational tool and is not certified for clinical use.",
+        empty: "No records yet.", female: "Female", peanutAllergy: "Peanut allergy",
+        saved: "Saved on this device.", cleared: "Saved data cleared."
+      },
+      vi: {
+        privacyBanner: "<strong>Thông tin sức khỏe riêng tư:</strong> hãy lưu tệp này trên thiết bị đáng tin cậy. Không đăng công khai.",
+        brandTitle: "Hồ sơ EHR cá nhân của Isla", brandSub: "Hồ sơ sức khỏe cục bộ",
+        navDashboard: "Tổng quan", navProfile: "Hồ sơ bệnh nhân", navAllergies: "Dị ứng",
+        navVisits: "Lần khám & ghi chú", navMedications: "Thuốc", navImmunizations: "Tiêm chủng",
+        navLabs: "Xét nghiệm", navEmergency: "Thẻ cấp cứu",
+        notCertified: "Chỉ là bản hồ sơ cá nhân. Không phải EMR bệnh viện được chứng nhận, thiết bị y tế hoặc thay thế chăm sóc chuyên môn.",
+        dashboardTitle: "Bảng sức khỏe", dashboardSub: "Hồ sơ sức khỏe cá nhân riêng tư chạy trong trình duyệt.",
+        save: "Lưu trên thiết bị", export: "Xuất JSON", print: "In / PDF", clear: "Xóa dữ liệu đã lưu",
+        dob: "Ngày sinh", dateOfBirth: "Ngày sinh", age: "Tuổi", sex: "Giới tính", bloodType: "Nhóm máu",
+        known: "Đã biết", criticalAlert: "Cảnh báo quan trọng", contact: "Liên hệ", recordStatus: "Trạng thái hồ sơ",
+        localOnly: "Chỉ lưu cục bộ", recordStatusText: "Tệp này không gửi thông tin lên máy chủ.",
+        patientProfile: "Hồ sơ bệnh nhân", fullName: "Họ tên", phone: "Số điện thoại", email: "Email", address: "Địa chỉ",
+        allergyTitle: "Hồ sơ dị ứng", allergen: "Chất gây dị ứng", severity: "Mức độ", reaction: "Phản ứng đã biết",
+        allergyPlan: "Kế hoạch khẩn cấp", visitsTitle: "Lần khám & ghi chú lâm sàng", visitDate: "Ngày khám",
+        provider: "Bác sĩ / phòng khám", reason: "Lý do / ghi chú", addVisit: "Thêm lần khám",
+        medicationsTitle: "Thuốc", medicine: "Tên thuốc", dose: "Liều dùng", schedule: "Lịch dùng",
+        prescriber: "Người kê đơn", addMedication: "Thêm thuốc", immunizationsTitle: "Tiêm chủng",
+        vaccine: "Vắc-xin", dateGiven: "Ngày tiêm", addImmunization: "Thêm mũi tiêm",
+        labsTitle: "Kết quả xét nghiệm", testName: "Tên xét nghiệm", result: "Kết quả", labDate: "Ngày",
+        referenceRange: "Khoảng tham chiếu", addLab: "Thêm kết quả", emergencyCard: "Thẻ y tế cấp cứu",
+        emergencyContacts: "Liên hệ khẩn cấp", contactName: "Tên người liên hệ", contactPhone: "Điện thoại liên hệ",
+        importantNotes: "Ghi chú quan trọng", footer: "EHR cá nhân này chỉ là công cụ tổ chức cục bộ và không được chứng nhận cho sử dụng lâm sàng.",
+        empty: "Chưa có hồ sơ.", female: "Nữ", peanutAllergy: "Dị ứng đậu phộng",
+        saved: "Đã lưu trên thiết bị này.", cleared: "Đã xóa dữ liệu đã lưu."
+      },
+      "zh-CN": {
+        privacyBanner: "<strong>私人健康信息：</strong>请仅在可信设备上保存此文件，不要公开上传。",
+        brandTitle: "Isla 个人电子健康档案", brandSub: "本地健康记录",
+        navDashboard: "健康总览", navProfile: "患者资料", navAllergies: "过敏信息",
+        navVisits: "就诊与记录", navMedications: "用药", navImmunizations: "免疫接种",
+        navLabs: "检验结果", navEmergency: "急救卡",
+        notCertified: "仅为个人记录演示，不是经认证的医院EMR、医疗器械，也不能替代专业医疗服务。",
+        dashboardTitle: "健康总览", dashboardSub: "在浏览器本地运行的私人个人健康档案。",
+        save: "本地保存", export: "导出 JSON", print: "打印 / PDF", clear: "清除已保存数据",
+        dob: "出生日期", dateOfBirth: "出生日期", age: "年龄", sex: "性别", bloodType: "血型",
+        known: "已知", criticalAlert: "重要警示", contact: "联系方式", recordStatus: "记录状态",
+        localOnly: "仅本地存储", recordStatusText: "此文件不会向服务器发送任何信息。",
+        patientProfile: "患者资料", fullName: "姓名", phone: "电话号码", email: "电子邮箱", address: "地址",
+        allergyTitle: "过敏记录", allergen: "过敏原", severity: "严重程度", reaction: "已知反应",
+        allergyPlan: "紧急处理方案", visitsTitle: "就诊与临床记录", visitDate: "就诊日期",
+        provider: "医生 / 诊所", reason: "原因 / 备注", addVisit: "添加就诊记录",
+        medicationsTitle: "用药", medicine: "药品名称", dose: "剂量", schedule: "用药时间",
+        prescriber: "开方医生", addMedication: "添加药物", immunizationsTitle: "免疫接种",
+        vaccine: "疫苗", dateGiven: "接种日期", addImmunization: "添加接种记录",
+        labsTitle: "检验结果", testName: "检验项目", result: "结果", labDate: "日期",
+        referenceRange: "参考范围", addLab: "添加检验结果", emergencyCard: "急救医疗卡",
+        emergencyContacts: "紧急联系人", contactName: "联系人姓名", contactPhone: "联系人电话",
+        importantNotes: "重要备注", footer: "此个人EHR仅用于本地整理信息，未获临床使用认证。",
+        empty: "暂无记录。", female: "女", peanutAllergy: "花生过敏",
+        saved: "已保存在此设备上。", cleared: "已清除保存的数据。"
+      },
+      "zh-TW": {
+        privacyBanner: "<strong>私人健康資訊：</strong>請僅在可信任裝置上保存此檔案，請勿公開上傳。",
+        brandTitle: "Isla 個人電子健康紀錄", brandSub: "本機健康紀錄",
+        navDashboard: "健康總覽", navProfile: "病人資料", navAllergies: "過敏資訊",
+        navVisits: "就診與紀錄", navMedications: "用藥", navImmunizations: "預防接種",
+        navLabs: "檢驗結果", navEmergency: "急救卡",
+        notCertified: "僅為個人紀錄示範，不是經認證的醫院EMR、醫療器材，也不能取代專業醫療照護。",
+        dashboardTitle: "健康總覽", dashboardSub: "在瀏覽器本機執行的私人個人健康紀錄。",
+        save: "本機儲存", export: "匯出 JSON", print: "列印 / PDF", clear: "清除已儲存資料",
+        dob: "出生日期", dateOfBirth: "出生日期", age: "年齡", sex: "性別", bloodType: "血型",
+        known: "已知", criticalAlert: "重要警示", contact: "聯絡方式", recordStatus: "紀錄狀態",
+        localOnly: "僅儲存在本機", recordStatusText: "此檔案不會將任何資訊傳送到伺服器。",
+        patientProfile: "病人資料", fullName: "姓名", phone: "電話號碼", email: "電子郵件", address: "地址",
+        allergyTitle: "過敏紀錄", allergen: "過敏原", severity: "嚴重程度", reaction: "已知反應",
+        allergyPlan: "緊急處理計畫", visitsTitle: "就診與臨床紀錄", visitDate: "就診日期",
+        provider: "醫師 / 診所", reason: "原因 / 備註", addVisit: "新增就診紀錄",
+        medicationsTitle: "用藥", medicine: "藥品名稱", dose: "劑量", schedule: "用藥時間",
+        prescriber: "開立醫師", addMedication: "新增藥物", immunizationsTitle: "預防接種",
+        vaccine: "疫苗", dateGiven: "接種日期", addImmunization: "新增接種紀錄",
+        labsTitle: "檢驗結果", testName: "檢驗項目", result: "結果", labDate: "日期",
+        referenceRange: "參考範圍", addLab: "新增檢驗結果", emergencyCard: "急救醫療卡",
+        emergencyContacts: "緊急聯絡人", contactName: "聯絡人姓名", contactPhone: "聯絡電話",
+        importantNotes: "重要備註", footer: "此個人EHR僅用於本機整理資訊，未經臨床使用認證。",
+        empty: "尚無紀錄。", female: "女", peanutAllergy: "花生過敏",
+        saved: "已儲存在此裝置上。", cleared: "已清除儲存的資料。"
+      }
+    };
+
+    const ids = [
+      "fullName","dateOfBirth","age","sex","bloodType","phone","email","address",
+      "allergen","allergySeverity","allergyReaction","allergyPlan",
+      "emergencyContactName","emergencyContactPhone","emergencyNotes"
+    ];
+
+    let records = { visits: [], medications: [], immunizations: [], labs: [] };
+
+    const $ = id => document.getElementById(id);
+
+    function currentLang() { return $("languageSelect").value; }
+    function t(key) { return translations[currentLang()][key] || translations.en[key] || key; }
+
+    function applyLanguage() {
+      const lang = currentLang();
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang][key]) el.innerHTML = translations[lang][key];
+      });
+      updateSummary();
+      renderAll();
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso + "T00:00:00");
+      const localeMap = { en: "en-GB", vi: "vi-VN", "zh-CN": "zh-CN", "zh-TW": "zh-TW" };
+      return new Intl.DateTimeFormat(localeMap[currentLang()], { year:"numeric", month:"long", day:"numeric" }).format(d);
+    }
+
+    function collectData() {
+      const data = {};
+      ids.forEach(id => data[id] = $(id).value);
+      data.records = records;
+      data.language = currentLang();
+      return data;
+    }
+
+    function populateData(data) {
+      ids.forEach(id => { if (data[id] !== undefined) $(id).value = data[id]; });
+      records = data.records || records;
+      if (data.language && translations[data.language]) $("languageSelect").value = data.language;
+      applyLanguage();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      $("summaryName").textContent = $("fullName").value;
+      $("summaryDob").textContent = formatDate($("dateOfBirth").value);
+      $("summaryAge").textContent = $("age").value;
+      $("summarySex").textContent = currentLang() === "en" ? $("sex").value : t("female");
+      $("summaryEmail").textContent = $("email").value;
+      $("summaryBlood").textContent = $("bloodType").value;
+      $("summaryAllergy").textContent = t("peanutAllergy");
+      $("summaryPhone").textContent = $("phone").value;
+      $("summaryAddress").textContent = $("address").value;
+      $("emName").textContent = $("fullName").value;
+      $("emDob").textContent = formatDate($("dateOfBirth").value);
+      $("emBlood").textContent = $("bloodType").value;
+      $("emAllergy").textContent = $("allergen").value;
+      $("emPhone").textContent = $("phone").value;
+    }
+
+    function renderList(containerId, items, formatter) {
+      const container = $(containerId);
+      container.innerHTML = "";
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">${t("empty")}</div>`;
+        return;
+      }
+      items.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "record";
+        div.innerHTML = formatter(item) + `<button class="btn danger" onclick="removeRecord('${containerId}',${index})">Delete</button>`;
+        container.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      renderList("visitList", records.visits, x =>
+        `<h4>${formatDate(x.date)} — ${escapeHtml(x.provider || "")}</h4><p>${escapeHtml(x.notes || "")}</p>`);
+      renderList("medList", records.medications, x =>
+        `<h4>${escapeHtml(x.name || "")}</h4><p>${escapeHtml(x.dose || "")} · ${escapeHtml(x.schedule || "")}</p><p>${escapeHtml(x.prescriber || "")}</p>`);
+      renderList("vaccineList", records.immunizations, x =>
+        `<h4>${escapeHtml(x.name || "")}</h4><p>${formatDate(x.date)}</p>`);
+      renderList("labList", records.labs, x =>
+        `<h4>${escapeHtml(x.name || "")}</h4><p>${escapeHtml(x.result || "")} · ${formatDate(x.date)}</p><p>${escapeHtml(x.range || "")}</p>`);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    }
+
+    window.removeRecord = function(containerId, index) {
+      const map = { visitList: "visits", medList: "medications", vaccineList: "immunizations", labList: "labs" };
+      records[map[containerId]].splice(index, 1);
+      renderAll();
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.target).classList.add("active");
+        $("pageTitle").textContent = btn.textContent;
+      });
+    });
+
+    $("languageSelect").addEventListener("change", applyLanguage);
+    ids.forEach(id => $(id).addEventListener("input", updateSummary));
+
+    $("addVisitBtn").addEventListener("click", () => {
+      records.visits.push({ date:$("visitDate").value, provider:$("visitProvider").value, notes:$("visitNotes").value });
+      $("visitDate").value = ""; $("visitProvider").value = ""; $("visitNotes").value = ""; renderAll();
+    });
+
+    $("addMedBtn").addEventListener("click", () => {
+      records.medications.push({ name:$("medName").value, dose:$("medDose").value, schedule:$("medSchedule").value, prescriber:$("medPrescriber").value });
+      ["medName","medDose","medSchedule","medPrescriber"].forEach(id => $(id).value = ""); renderAll();
+    });
+
+    $("addVaccineBtn").addEventListener("click", () => {
+      records.immunizations.push({ name:$("vaccineName").value, date:$("vaccineDate").value });
+      $("vaccineName").value = ""; $("vaccineDate").value = ""; renderAll();
+    });
+
+    $("addLabBtn").addEventListener("click", () => {
+      records.labs.push({ name:$("labName").value, result:$("labResult").value, date:$("labDate").value, range:$("labRange").value });
+      ["labName","labResult","labDate","labRange"].forEach(id => $(id).value = ""); renderAll();
+    });
+
+    $("saveBtn").addEventListener("click", () => {
+      localStorage.setItem("islaPersonalEHR", JSON.stringify(collectData()));
+      alert(t("saved"));
+    });
+
+    $("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "isla-personal-ehr.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      localStorage.removeItem("islaPersonalEHR");
+      alert(t("cleared"));
+    });
+
+    const saved = localStorage.getItem("islaPersonalEHR");
+    if (saved) {
+      try { populateData(JSON.parse(saved)); } catch (_) {}
+    } else {
+      applyLanguage();
+      updateSummary();
+      renderAll();
+    }
+  </script>
+</body>
+</html>
